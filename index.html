@@ -173,7 +173,7 @@ html.gated body>:not(.tegate):not(.tewel){visibility:hidden}
 @keyframes teburst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(220deg)}}
 @media (prefers-reduced-motion:reduce){.tegate-card,.pz .mp,.tewel,.tewel-card,.gspin{animation:none!important}.tebits{display:none}}
 </style>
-<script>if(/(^|\.)thebiggercanvas\.com$|\.github\.io$/.test(location.hostname)||location.hash==='#gate')document.documentElement.classList.add('gated')</script>
+<script>if(/(^|\.)thebiggercanvas\.com$|\.github\.io$|\.web\.app$|\.firebaseapp\.com$/.test(location.hostname)||location.hash==='#gate')document.documentElement.classList.add('gated')</script>
 </head>
 <body class="shop">
 <header class="top">
@@ -1542,7 +1542,7 @@ render = function () {
 render();
 </script>
 <script type="module">
-const HOSTED = /(^|\.)thebiggercanvas\.com$|\.github\.io$/.test(location.hostname) || location.hash === '#gate';
+const HOSTED = /(^|\.)thebiggercanvas\.com$|\.github\.io$|\.web\.app$|\.firebaseapp\.com$/.test(location.hostname) || location.hash === '#gate';
 if (HOSTED) {
   const TE_FB = {apiKey:'AIzaSyBCOaAMs8ta2NGFal5DNDop5ivC08gM1P8', authDomain:'technically-enabled.firebaseapp.com', projectId:'technically-enabled', appId:'1:823922325849:web:683418a4a9c13da8eab448'};
   const FBV = 'https://www.gstatic.com/firebasejs/12.4.0';
