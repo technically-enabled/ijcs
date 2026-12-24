@@ -61,6 +61,7 @@ img.noimg{display:none!important}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair .wide{margin:0;aspect-ratio:4/3;object-fit:cover}
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.zoom .zpk{width:min(100%,calc((100vh - 24px) * 2 / 3));aspect-ratio:2/3;overflow:hidden;border-radius:8px}.zoom .zpk img{width:100%;height:100%;max-height:none;object-fit:cover}
 .zoom .x{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:24px;cursor:pointer}
 .capnote{font-size:11px;color:var(--mut);margin:2px 0 10px}
 body.shop .tile .n{color:var(--acc)}
@@ -871,14 +872,17 @@ const IMG = 'img/';
 const FIDS = new Map(Object.entries(P.F).map(([k, v]) => [v, k]));
 function fid(f) { return f ? FIDS.get(f) : null; }
 function imgFallback(el) { const a = el.dataset.alt; if (a) { el.dataset.alt = ''; el.src = a; } else el.classList.add('noimg'); }
-function flyerImg(n, cls, thumb) { const f = P.F[n] || {}; return `<img class="${cls || ''}" loading="lazy" src="${IMG}${thumb ? 't' : 'f'}/${n}.jpg" data-alt="${h(f.image_url || '')}" onerror="imgFallback(this)" alt="${h((f.printed_name || 'IJCS') + ' flyer')}" data-zoom="${IMG}f/${n}.jpg">`; }
+const PACK = !!window.IJCS_PACK; // private Claude page: two flyers per picture (k/), flyer 2k-1 on top
+function flyerImg(n, cls, thumb) { const f = P.F[n] || {};
+  if (PACK) { const k = Math.ceil(n / 2), pos = n % 2 ? 'top' : 'bottom'; return `<img class="${cls || ''}" loading="lazy" src="${IMG}k/${k}.jpg" style="object-fit:cover;object-position:${pos};aspect-ratio:2/3" onerror="this.classList.add('noimg')" alt="${h((f.printed_name || 'IJCS') + ' flyer')}" data-zoom="${IMG}k/${k}.jpg" data-pos="${pos}">`; }
+  return `<img class="${cls || ''}" loading="lazy" src="${IMG}${thumb ? 't' : 'f'}/${n}.jpg" data-alt="${h(f.image_url || '')}" onerror="imgFallback(this)" alt="${h((f.printed_name || 'IJCS') + ' flyer')}" data-zoom="${IMG}f/${n}.jpg">`; }
 function photo(name, alt, cls) { return `<img class="${cls || 'wide'}" loading="lazy" src="${IMG}p/${name}.jpg" alt="${h(alt)}" onerror="this.classList.add('noimg')" data-zoom="${IMG}p/${name}.jpg">`; }
-function zoom(src, alt) {
+function zoom(src, alt, pos) {
   const d = document.createElement('div'); d.className = 'zoom'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', alt || 'Picture');
-  d.innerHTML = `<img src="${h(src)}" alt="${h(alt || '')}"><button class="x" aria-label="Close">×</button>`;
+  d.innerHTML = (pos ? `<div class="zpk"><img src="${h(src)}" alt="${h(alt || '')}" style="object-position:${pos}"></div>` : `<img src="${h(src)}" alt="${h(alt || '')}">`) + '<button class="x" aria-label="Close">×</button>';
   d.onclick = () => d.remove(); document.body.appendChild(d);
 }
-document.addEventListener('click', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.zoom && !t.closest('[data-nozoom]') && !t.closest('button')) { e.stopPropagation(); zoom(/\/t\/\d+\.jpg$/.test(t.src) ? t.dataset.zoom : t.src, t.alt); } }, true);
+document.addEventListener('click', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.zoom && !t.closest('[data-nozoom]') && !t.closest('button')) { e.stopPropagation(); zoom(/\/t\/\d+\.jpg$/.test(t.src) ? t.dataset.zoom : t.src, t.alt, t.dataset.pos); } }, true);
 // ---- flyer details popup (used by the back office and the storefront) ----
 function flyerHTML(f, noImg) {
   if (!f) return '<p class="mut">No flyer for this scent yet.</p>';
